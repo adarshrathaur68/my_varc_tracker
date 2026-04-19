@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VARC War Room — CAT 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#080c10;--surface:#0e1318;--card:#131920;--card2:#171f28;
+  --border:#1e2a35;--border2:#243040;
+  --gold:#d4a853;--gold2:#f0c878;--teal:#3fb8b0;
+  --red:#e05555;--green:#4db882;--blue:#4a9edd;--purple:#9b7fd4;
+  --muted:#4a5a6a;--muted2:#6a7a8a;--text:#dde4ec;--text2:#a8b8c8;
+  --mono:'JetBrains Mono',monospace;
+  --display:'Bebas Neue',sans-serif;
+  --serif:'DM Serif Display',Georgia,serif;
+  --sans:'DM Sans',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-weight:300;min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(8,12,16,0.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:50px;}
+.nav-brand{font-family:var(--display);font-size:20px;letter-spacing:3px;color:var(--gold);line-height:1;white-space:nowrap;}
+.nav-brand span{color:var(--teal);}
+.nav-tabs{display:flex;gap:1px;overflow-x:auto;}
+.nav-tab{font-family:var(--mono);font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted2);padding:6px 11px;border-radius:3px;cursor:pointer;border:none;background:transparent;transition:all 0.2s;white-space:nowrap;}
+.nav-tab:hover{color:var(--text);background:var(--border);}
+.nav-tab.active{color:var(--gold);background:rgba(212,168,83,0.1);}
+.nav-date{font-family:var(--mono);font-size:10px;color:var(--muted);white-space:nowrap;}
+.sync-pill{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9.5px;padding:3px 9px;border-radius:10px;border:1px solid var(--border2);color:var(--muted2);cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+.sync-pill:hover{border-color:var(--gold);color:var(--gold);}
+.sync-pill.synced{color:var(--green);border-color:rgba(77,184,130,0.3);background:rgba(77,184,130,0.06);}
+.sync-pill.syncing{color:var(--blue);border-color:rgba(74,158,221,0.3);background:rgba(74,158,221,0.06);animation:syncPulse 1s infinite;}
+.sync-pill.error{color:var(--red);border-color:rgba(224,85,85,0.3);background:rgba(224,85,85,0.06);}
+.sync-pill.offline{color:var(--muted);border-color:var(--border);}
+@keyframes syncPulse{0%,100%{opacity:1;}50%{opacity:0.5;}}
+/* GITHUB CONFIG MODAL */
+.gh-modal{background:var(--card2);border:1px solid var(--border2);border-radius:8px;padding:28px;width:100%;max-width:520px;margin:20px;max-height:90vh;overflow-y:auto;animation:mIn 0.22s ease;}
+.gh-step{display:flex;gap:10px;align-items:flex-start;margin-bottom:16px;padding:12px;background:var(--surface);border-radius:5px;border:1px solid var(--border);}
+.gh-step-num{font-family:var(--display);font-size:22px;color:var(--gold);min-width:28px;}
+.gh-step-body{flex:1;font-size:12.5px;color:var(--text2);line-height:1.6;}
+.gh-step-body a{color:var(--teal);text-decoration:none;}
+.gh-step-body a:hover{text-decoration:underline;}
+.gh-code{font-family:var(--mono);font-size:10px;background:var(--bg);padding:2px 6px;border-radius:3px;color:var(--gold);}
+.gh-divider{height:1px;background:var(--border);margin:18px 0;}
+.gh-status-msg{font-family:var(--mono);font-size:11px;padding:9px 12px;border-radius:4px;margin-top:12px;display:none;}
+.gh-status-msg.show{display:block;}
+.gh-status-msg.ok{background:rgba(77,184,130,0.1);border:1px solid rgba(77,184,130,0.3);color:var(--green);}
+.gh-status-msg.fail{background:rgba(224,85,85,0.1);border:1px solid rgba(224,85,85,0.3);color:var(--red);}
+
+/* VIEWS */
+.view{display:none;padding-top:66px;min-height:100vh;}
+.view.active{display:block;}
+.container{max-width:1080px;margin:0 auto;padding:0 18px 80px;}
+
+/* TYPOGRAPHY */
+.page-title{font-family:var(--display);font-size:clamp(28px,5vw,50px);letter-spacing:4px;color:var(--text);line-height:1;}
+.page-sub{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:2px;margin-top:4px;margin-bottom:28px;text-transform:uppercase;}
+.section-title{font-family:var(--serif);font-size:18px;color:var(--text);font-style:italic;}
+
+/* GRID */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+@media(max-width:750px){.grid-3,.grid-4{grid-template-columns:1fr 1fr;}.grid-2{grid-template-columns:1fr;}}
+@media(max-width:480px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr;}}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:18px;}
+.card2{background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:16px;}
+.card-label{font-family:var(--mono);font-size:9.5px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;display:block;}
+.card-val{font-family:var(--display);font-size:40px;line-height:1;color:var(--gold);letter-spacing:2px;}
+.card-val.teal{color:var(--teal);}
+.card-val.purple{color:var(--purple);}
+.card-val.blue{color:var(--blue);}
+.card-sub{font-size:11px;color:var(--muted2);margin-top:3px;font-family:var(--mono);}
+
+/* PROGRESS BAR */
+.pbar-wrap{margin-top:10px;}
+.pbar-track{height:4px;background:var(--border2);border-radius:2px;overflow:hidden;}
+.pbar-fill{height:100%;border-radius:2px;transition:width 0.5s cubic-bezier(.4,0,.2,1);background:var(--gold);}
+.pbar-fill.teal{background:var(--teal);}
+.pbar-fill.purple{background:var(--purple);}
+.pbar-fill.blue{background:var(--blue);}
+.pbar-fill.green{background:var(--green);}
+.pbar-labels{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;color:var(--muted);margin-top:4px;}
+
+/* WEEKLY TARGET BAR */
+.weekly-block{background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:18px;margin-bottom:20px;}
+.weekly-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
+.weekly-title{font-family:var(--display);font-size:22px;letter-spacing:2px;color:var(--text);}
+.weekly-badge{font-family:var(--mono);font-size:10px;padding:4px 10px;border-radius:12px;border:1px solid var(--border2);color:var(--muted2);}
+.weekly-badge.workday{color:var(--gold);border-color:rgba(212,168,83,0.3);background:rgba(212,168,83,0.07);}
+.weekly-badge.weekend{color:var(--teal);border-color:rgba(63,184,176,0.3);background:rgba(63,184,176,0.07);}
+.weekly-rows{display:flex;flex-direction:column;gap:10px;}
+.weekly-row{display:grid;grid-template-columns:90px 1fr 80px;gap:12px;align-items:center;}
+.weekly-row-label{font-family:var(--mono);font-size:10px;color:var(--muted2);letter-spacing:1px;}
+.weekly-row-right{font-family:var(--mono);font-size:11px;text-align:right;white-space:nowrap;}
+.day-breakdown{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px;}
+.day-cell{background:var(--surface);border:1px solid var(--border);border-radius:3px;padding:6px 4px;text-align:center;}
+.day-cell-name{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1px;}
+.day-cell-pips{display:flex;gap:2px;justify-content:center;margin-top:4px;flex-wrap:wrap;}
+.day-pip{width:6px;height:6px;border-radius:50%;}
+.day-pip.rc{background:var(--gold);}
+.day-pip.va{background:var(--teal);}
+.day-cell.today-cell{border-color:var(--gold);}
+.day-cell.done-cell{background:rgba(77,184,130,0.05);}
+
+/* TODAY PANEL */
+.today-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+@media(max-width:600px){.today-grid{grid-template-columns:1fr;}}
+.today-card{background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:14px;position:relative;overflow:hidden;}
+.today-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.tc-rc::before{background:var(--gold);}
+.tc-va::before{background:var(--teal);}
+.tc-aeon::before{background:var(--purple);}
+.today-label{font-family:var(--mono);font-size:9.5px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:4px;}
+.today-num{font-family:var(--display);font-size:32px;letter-spacing:2px;line-height:1;}
+.today-num.rc{color:var(--gold);}
+.today-num.va{color:var(--teal);}
+.today-num.aeon{color:var(--purple);}
+.today-dots{display:flex;gap:3px;margin-top:8px;flex-wrap:wrap;}
+.t-dot{width:16px;height:16px;border-radius:3px;border:1px solid var(--border2);background:var(--border);transition:all 0.2s;display:flex;align-items:center;justify-content:center;font-size:8px;}
+.t-dot.done{border-color:transparent;}
+.t-dot.done.rc-d{background:var(--gold);}
+.t-dot.done.va-d{background:var(--teal);}
+.t-dot.done.aeon-d{background:var(--purple);}
+
+/* 400 RC WALL */
+.wall-title{font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:10px;}
+.wall-title::after{content:'';flex:1;height:1px;background:var(--border);}
+.rc-wall{display:grid;grid-template-columns:repeat(40,1fr);gap:3px;}
+@media(max-width:600px){.rc-wall{grid-template-columns:repeat(20,1fr);gap:2px;}}
+.rc-cell{aspect-ratio:1;border-radius:2px;background:var(--border);transition:background 0.3s,transform 0.1s;cursor:default;}
+.rc-cell.done{background:var(--gold);}
+.rc-cell:hover{transform:scale(1.4);z-index:10;}
+.wall-legend{display:flex;gap:14px;margin-top:8px;flex-wrap:wrap;}
+.leg-item{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9.5px;color:var(--muted2);}
+.leg-dot{width:9px;height:9px;border-radius:2px;}
+
+/* STREAK */
+.streak-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(212,168,83,0.08);border:1px solid rgba(212,168,83,0.25);border-radius:4px;padding:7px 12px;font-family:var(--mono);font-size:11px;color:var(--gold);}
+.streak-num{font-size:18px;font-weight:600;}
+
+/* BUTTONS */
+.btn{font-family:var(--mono);font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;padding:8px 14px;border-radius:4px;cursor:pointer;border:none;transition:all 0.2s;}
+.btn-gold{background:var(--gold);color:#000;font-weight:600;}
+.btn-gold:hover{background:var(--gold2);}
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--text2);}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold);}
+.btn-teal{background:var(--teal);color:#000;font-weight:600;}
+.btn-teal:hover{background:#5dd4cc;}
+.btn-red{background:transparent;border:1px solid var(--red);color:var(--red);}
+.btn-red:hover{background:var(--red);color:#fff;}
+.btn-green{background:var(--green);color:#000;font-weight:600;}
+.btn-blue{background:var(--blue);color:#000;font-weight:600;}
+.btn-purple{background:var(--purple);color:#fff;font-weight:600;}
+.btn-sm{padding:5px 9px;font-size:9.5px;}
+.btn-xs{padding:3px 7px;font-size:9px;}
+
+/* SECTION HEADER */
+.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;margin-top:24px;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,0.8);backdrop-filter:blur(4px);align-items:center;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.modal{background:var(--card2);border:1px solid var(--border2);border-radius:8px;padding:26px;width:100%;max-width:480px;margin:20px;animation:mIn 0.22s ease;max-height:90vh;overflow-y:auto;}
+@keyframes mIn{from{opacity:0;transform:scale(0.95) translateY(6px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.modal-title{font-family:var(--serif);font-size:20px;color:var(--text);margin-bottom:18px;}
+.form-group{margin-bottom:14px;}
+.form-label{font-family:var(--mono);font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted2);margin-bottom:5px;display:block;}
+.form-input,.form-select,.form-textarea{width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:4px;color:var(--text);padding:9px 11px;font-family:var(--sans);font-size:13px;outline:none;transition:border-color 0.2s;}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--gold);}
+.form-textarea{resize:vertical;min-height:70px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{font-family:var(--mono);font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:9px 11px;text-align:left;border-bottom:1px solid var(--border);background:var(--surface);white-space:nowrap;}
+td{padding:9px 11px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle;}
+tr:hover td{background:rgba(255,255,255,0.015);}
+.tag{display:inline-block;padding:2px 7px;border-radius:3px;font-family:var(--mono);font-size:9.5px;letter-spacing:0.5px;}
+.tag-gold{background:rgba(212,168,83,0.15);color:var(--gold);}
+.tag-teal{background:rgba(63,184,176,0.15);color:var(--teal);}
+.tag-green{background:rgba(77,184,130,0.15);color:var(--green);}
+.tag-red{background:rgba(224,85,85,0.15);color:var(--red);}
+.tag-muted{background:rgba(74,90,106,0.15);color:var(--muted2);}
+.tag-purple{background:rgba(155,127,212,0.15);color:var(--purple);}
+.tag-blue{background:rgba(74,158,221,0.15);color:var(--blue);}
+
+/* LOG ITEM */
+.log-item{background:var(--card2);border:1px solid var(--border);border-radius:5px;padding:11px 14px;margin-bottom:7px;display:flex;align-items:center;gap:11px;animation:fsl 0.3s ease;}
+@keyframes fsl{from{opacity:0;transform:translateX(-6px);}to{opacity:1;transform:translateX(0);}}
+.log-icon{width:30px;height:30px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.log-icon.rc{background:rgba(212,168,83,0.12);}
+.log-icon.va{background:rgba(63,184,176,0.12);}
+.log-icon.aeon{background:rgba(155,127,212,0.12);}
+.log-icon.mock{background:rgba(74,158,221,0.12);}
+.log-body{flex:1;min-width:0;}
+.log-title{font-size:13px;color:var(--text);font-weight:500;}
+.log-meta{font-family:var(--mono);font-size:9.5px;color:var(--muted);margin-top:2px;}
+.log-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0;}
+.log-date{font-family:var(--mono);font-size:9.5px;color:var(--muted);}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--card2);border:1px solid var(--border2);border-radius:5px;padding:11px 16px;font-family:var(--mono);font-size:11px;color:var(--text);z-index:1000;display:none;max-width:280px;}
+.toast.show{display:block;animation:tIn 0.25s ease;}
+@keyframes tIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.toast.success{border-color:var(--green);}
+.toast.error{border-color:var(--red);}
+
+/* CALENDAR */
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.cal-month{font-family:var(--display);font-size:26px;letter-spacing:3px;color:var(--text);}
+.cal-nav{background:transparent;border:1px solid var(--border2);color:var(--text2);padding:5px 11px;border-radius:3px;cursor:pointer;font-size:14px;transition:all 0.2s;}
+.cal-nav:hover{border-color:var(--gold);color:var(--gold);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.cal-dayname{font-family:var(--mono);font-size:9px;color:var(--muted);text-align:center;padding:5px 0;letter-spacing:1px;}
+.cal-day{border-radius:4px;border:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;transition:all 0.2s;padding:4px 2px;min-height:44px;}
+.cal-day:hover{border-color:var(--border2);background:var(--card);}
+.cal-day.today{border-color:var(--gold);}
+.cal-day.empty{background:transparent;border-color:transparent;cursor:default;}
+.cal-day.future{opacity:0.3;cursor:default;}
+.cal-day-num{font-family:var(--mono);font-size:10px;color:var(--muted2);line-height:1;}
+.cal-day.today .cal-day-num{color:var(--gold);font-weight:600;}
+.cal-pips{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;}
+.cal-pip{width:5px;height:5px;border-radius:50%;}
+.cal-pip.rc{background:var(--gold);}
+.cal-pip.va{background:var(--teal);}
+.cal-pip.aeon{background:var(--purple);}
+
+/* SOURCE CARD */
+.source-card{background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;}
+.source-num{font-family:var(--display);font-size:24px;color:var(--muted);min-width:32px;text-align:center;}
+.source-body{flex:1;min-width:0;}
+.source-name{font-size:14px;color:var(--text);font-weight:500;margin-bottom:2px;}
+.source-url{font-family:var(--mono);font-size:10px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.source-link{display:inline-block;font-family:var(--mono);font-size:10px;color:var(--teal);text-decoration:none;padding:4px 9px;border:1px solid rgba(63,184,176,0.3);border-radius:3px;transition:all 0.2s;flex-shrink:0;}
+.source-link:hover{background:rgba(63,184,176,0.1);}
+
+/* RC99 */
+.rc99-block{background:linear-gradient(135deg,rgba(212,168,83,0.06) 0%,rgba(212,168,83,0.02) 100%);border:1px solid rgba(212,168,83,0.25);border-radius:8px;padding:20px;margin-bottom:20px;}
+.rc99-title{font-family:var(--display);font-size:26px;letter-spacing:3px;color:var(--gold);margin-bottom:4px;}
+.rc99-sub{font-family:var(--mono);font-size:10px;color:var(--muted);margin-bottom:16px;}
+.rc99-progress{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap;}
+.rc99-num{font-family:var(--display);font-size:52px;line-height:1;color:var(--gold);}
+.rc99-of{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:8px;}
+.rc99-cells{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin-top:12px;}
+@media(max-width:600px){.rc99-cells{grid-template-columns:repeat(10,1fr);}}
+.rc99-cell{aspect-ratio:1;border-radius:2px;background:var(--border);font-family:var(--mono);font-size:7px;display:flex;align-items:center;justify-content:center;color:transparent;transition:background 0.3s;}
+.rc99-cell.done{background:var(--gold);color:rgba(0,0,0,0.4);}
+.rc99-cell:hover{transform:scale(1.3);z-index:5;}
+
+/* MOCK TAB */
+.mock-row{background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.mock-num{font-family:var(--display);font-size:28px;color:var(--muted);min-width:40px;text-align:center;flex-shrink:0;}
+.mock-body{flex:1;min-width:120px;}
+.mock-name-text{font-size:14px;color:var(--text);font-weight:500;margin-bottom:2px;}
+.mock-meta-text{font-family:var(--mono);font-size:10px;color:var(--muted);}
+.mock-score-big{font-family:var(--display);font-size:28px;color:var(--teal);flex-shrink:0;}
+.mock-link-btn{display:inline-block;font-family:var(--mono);font-size:10px;color:var(--blue);text-decoration:none;padding:4px 9px;border:1px solid rgba(74,158,221,0.3);border-radius:3px;transition:all 0.2s;flex-shrink:0;}
+.mock-link-btn:hover{background:rgba(74,158,221,0.1);}
+
+/* AEON */
+.aeon-item{background:var(--card2);border:1px solid var(--border);border-radius:5px;padding:12px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;transition:border-color 0.2s;}
+.aeon-item:hover{border-color:var(--border2);}
+.aeon-item.read{border-color:rgba(155,127,212,0.35);background:rgba(155,127,212,0.04);}
+.aeon-check{width:22px;height:22px;border-radius:4px;border:2px solid var(--border2);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;transition:all 0.2s;}
+.aeon-item.read .aeon-check{background:var(--purple);border-color:var(--purple);color:#fff;}
+.aeon-meta{flex:1;min-width:0;}
+.aeon-title{font-size:13.5px;color:var(--text);font-weight:500;margin-bottom:2px;}
+.aeon-item.read .aeon-title{text-decoration:line-through;color:var(--muted2);}
+.aeon-date-tag{font-family:var(--mono);font-size:9.5px;color:var(--muted);}
+.aeon-open{font-family:var(--mono);font-size:9.5px;color:var(--teal);text-decoration:none;padding:3px 8px;border:1px solid rgba(63,184,176,0.3);border-radius:3px;transition:all 0.2s;flex-shrink:0;}
+.aeon-open:hover{background:rgba(63,184,176,0.1);}
+
+/* EMPTY */
+.empty{text-align:center;padding:36px;color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:1px;}
+
+/* INFO BOX */
+.info-box{background:rgba(63,184,176,0.06);border:1px solid rgba(63,184,176,0.2);border-radius:5px;padding:12px 16px;font-size:12.5px;color:var(--text2);margin-bottom:18px;}
+
+.divider{border:none;border-top:1px solid var(--border);margin:22px 0;}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">VARC<span>·</span>WAR ROOM</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showView('dash')">Dashboard</button>
+    <button class="nav-tab" onclick="showView('rc99')">RC99 + Sources</button>
+    <button class="nav-tab" onclick="showView('va')">VA Log</button>
+    <button class="nav-tab" onclick="showView('aeon')">Aeon</button>
+    <button class="nav-tab" onclick="showView('mocks')">Mocks</button>
+    <button class="nav-tab" onclick="showView('calendar')">Calendar</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+    <div class="nav-date" id="navDate"></div>
+    <div class="sync-pill offline" id="syncPill" onclick="openGHConfig()" title="GitHub Sync Settings">
+      <span id="syncIcon">⬡</span><span id="syncLabel">not set up</span>
+    </div>
+  </div>
+</nav>
+
+<!-- GITHUB CONFIG MODAL -->
+<div class="modal-overlay" id="modal-gh" style="z-index:600;">
+  <div class="gh-modal">
+    <div class="modal-title" style="font-family:var(--display);font-size:24px;letter-spacing:2px;color:var(--gold);margin-bottom:6px;">GITHUB SYNC</div>
+    <div style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-bottom:20px;letter-spacing:1px;">ONE-TIME SETUP · YOUR DATA STAYS PRIVATE IN A SECRET GIST</div>
+    <div class="gh-step">
+      <div class="gh-step-num">1</div>
+      <div class="gh-step-body">
+        Go to <a href="https://github.com/settings/tokens/new" target="_blank">github.com/settings/tokens/new</a><br>
+        Note: <span class="gh-code">VARC War Room</span> · Expiration: <span class="gh-code">No expiration</span><br>
+        Scope: tick only <span class="gh-code">gist</span> → Generate token → copy it.
+      </div>
+    </div>
+    <div class="gh-step">
+      <div class="gh-step-num">2</div>
+      <div class="gh-step-body">
+        Paste the token below. Leave Gist ID blank on first device — it will be auto-created. On your second device, paste the same token + the Gist ID shown after first save.
+      </div>
+    </div>
+    <div class="gh-divider"></div>
+    <div class="form-group">
+      <label class="form-label">GitHub Personal Access Token (Classic)</label>
+      <input class="form-input" id="ghToken" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Gist ID <span style="color:var(--muted)">(leave blank on first device)</span></label>
+      <input class="form-input" id="ghGistId" placeholder="e.g. a1b2c3d4e5f6..." autocomplete="off">
+    </div>
+    <div id="ghGistIdDisplay" style="display:none;font-family:var(--mono);font-size:10.5px;color:var(--muted2);margin-top:-8px;margin-bottom:14px;padding:10px 12px;background:var(--surface);border-radius:4px;border:1px solid var(--border);">
+      Your Gist ID: <span id="ghGistIdVal" style="color:var(--gold);cursor:pointer;font-weight:600;" onclick="copyGistId()" title="Click to copy">—</span>
+      <span style="color:var(--muted);margin-left:6px;">(copy this to your other devices)</span>
+    </div>
+    <div id="ghStatusMsg" class="gh-status-msg"></div>
+    <div class="modal-actions" style="flex-wrap:wrap;gap:8px;">
+      <button class="btn btn-red btn-sm" onclick="clearGHConfig()" style="margin-right:auto;">Clear Config</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-gh')">Cancel</button>
+      <button class="btn btn-gold btn-sm" id="ghConnectBtn" onclick="testAndSaveGHConfig()">Connect &amp; Sync</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+  DASHBOARD
+═══════════════════════════════════════ -->
+<div class="view active" id="view-dash">
+<div class="container">
+  <div style="padding-top:14px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;">
+    <div>
+      <div class="page-title">WAR ROOM</div>
+      <div class="page-sub">CAT 2026 · VARC DOMINATION TRACKER</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <div class="streak-badge">🔥 <span class="streak-num" id="streakNum">0</span> day streak</div>
+      <button class="btn btn-gold" onclick="openModal('rc')">+ Add RC</button>
+      <button class="btn btn-ghost" onclick="openModal('va')">+ VA</button>
+    </div>
+  </div>
+
+  <!-- TODAY -->
+  <div class="today-grid">
+    <div class="today-card tc-rc">
+      <div class="today-label">Today's RCs</div>
+      <div class="today-num rc"><span id="tdRC">0</span><span style="font-size:16px;color:var(--muted)" id="tdRCTarget">/3</span></div>
+      <div style="font-family:var(--mono);font-size:9.5px;color:var(--muted);margin-top:2px;" id="tdRCType">Working day target</div>
+      <div class="today-dots" id="tdRCDots"></div>
+    </div>
+    <div class="today-card tc-va">
+      <div class="today-label">Today's VA Questions</div>
+      <div class="today-num va"><span id="tdVA">0</span><span style="font-size:16px;color:var(--muted)" id="tdVATarget">/10</span></div>
+      <div style="font-family:var(--mono);font-size:9.5px;color:var(--muted);margin-top:2px;" id="tdVAType">Working day target</div>
+      <div class="today-dots" id="tdVADots"></div>
+    </div>
+    <div class="today-card tc-aeon">
+      <div class="today-label">Aeon Essay</div>
+      <div class="today-num aeon"><span id="tdAeon">0</span><span style="font-size:16px;color:var(--muted)">/1</span></div>
+      <div style="font-family:var(--mono);font-size:9.5px;color:var(--muted);margin-top:2px;">Optional daily read</div>
+      <div class="today-dots" id="tdAeonDots"></div>
+    </div>
+  </div>
+
+  <!-- WEEKLY TARGET BAR -->
+  <div class="weekly-block" id="weeklyBlock"></div>
+
+  <!-- OVERALL STATS -->
+  <div class="grid-4" style="margin-bottom:16px;">
+    <div class="card">
+      <span class="card-label">RCs Done</span>
+      <div class="card-val" id="stRC">0</div>
+      <div class="card-sub">of 400</div>
+      <div class="pbar-wrap"><div class="pbar-track"><div class="pbar-fill" id="pbRC" style="width:0%"></div></div>
+      <div class="pbar-labels"><span id="pbRCp">0%</span><span>400</span></div></div>
+    </div>
+    <div class="card">
+      <span class="card-label">VA Questions</span>
+      <div class="card-val teal" id="stVA">0</div>
+      <div class="card-sub">total answered</div>
+      <div class="pbar-wrap"><div class="pbar-track"><div class="pbar-fill teal" id="pbVA" style="width:0%"></div></div>
+      <div class="pbar-labels"><span id="pbVAp">0%</span><span id="pbVAt">—</span></div></div>
+    </div>
+    <div class="card">
+      <span class="card-label">Mocks Done</span>
+      <div class="card-val blue" id="stMocks">0</div>
+      <div class="card-sub">of 60 target</div>
+      <div class="pbar-wrap"><div class="pbar-track"><div class="pbar-fill blue" id="pbMocks" style="width:0%"></div></div>
+      <div class="pbar-labels"><span id="pbMocksp">0%</span><span>60</span></div></div>
+    </div>
+    <div class="card">
+      <span class="card-label">RC99 Progress</span>
+      <div class="card-val" id="stRC99">0</div>
+      <div class="card-sub">of 100 passages</div>
+      <div class="pbar-wrap"><div class="pbar-track"><div class="pbar-fill" id="pbRC99" style="width:0%"></div></div>
+      <div class="pbar-labels"><span id="pbRC99p">0%</span><span>100</span></div></div>
+    </div>
+  </div>
+
+  <!-- 400 RC WALL -->
+  <div style="margin-bottom:24px;">
+    <div class="wall-title">400 RC PROGRESS WALL — <span id="wallDone" style="color:var(--gold)">0</span> / 400</div>
+    <div class="rc-wall" id="rcWall"></div>
+    <div class="wall-legend">
+      <div class="leg-item"><div class="leg-dot" style="background:var(--gold)"></div>RC Completed</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--border)"></div>Remaining</div>
+    </div>
+  </div>
+
+  <!-- RECENT -->
+  <div class="sec-header">
+    <div class="section-title">Recent Activity</div>
+  </div>
+  <div id="recentList"></div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+  RC99 + SOURCES
+═══════════════════════════════════════ -->
+<div class="view" id="view-rc99">
+<div class="container">
+  <div style="padding-top:14px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;">
+    <div>
+      <div class="page-title">RC99 + SOURCES</div>
+      <div class="page-sub">Your practice material hub</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-gold" onclick="openModal('rc99log')">+ Log RC99 Session</button>
+      <button class="btn btn-ghost" onclick="openModal('source')">+ Add Source</button>
+      <button class="btn btn-teal" onclick="openModal('rc')">+ Log Any RC</button>
+    </div>
+  </div>
+
+  <!-- RC99 TRACKER -->
+  <div class="rc99-block">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+      <div>
+        <div class="rc99-title">RC99</div>
+        <div class="rc99-sub">100 CAT-level passages · Track your progress through the PDF</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" onclick="editRC99Link()" id="rc99LinkBtn">Set PDF Link</button>
+        <a id="rc99OpenLink" href="#" target="_blank" class="source-link" style="display:none;">Open RC99 ↗</a>
+      </div>
+    </div>
+    <div class="rc99-progress">
+      <div>
+        <div class="rc99-num" id="rc99Count">0</div>
+        <div class="rc99-of">/ 100 passages completed</div>
+      </div>
+      <div style="flex:1;min-width:180px;">
+        <div class="pbar-track" style="height:8px;">
+          <div class="pbar-fill" id="rc99Bar" style="width:0%;background:var(--gold);height:8px;border-radius:4px;"></div>
+        </div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:5px;" id="rc99BarLabel">0 / 100</div>
+      </div>
+    </div>
+    <div class="rc99-cells" id="rc99Cells"></div>
+    <div style="margin-top:10px;font-family:var(--mono);font-size:10px;color:var(--muted);">Each cell = 1 passage. Fills gold as you log completions.</div>
+  </div>
+
+  <!-- RC99 LOG -->
+  <div class="sec-header">
+    <div class="section-title">RC99 Session Log</div>
+  </div>
+  <div id="rc99LogList"></div>
+
+  <div class="divider"></div>
+
+  <!-- PRACTICE SOURCES -->
+  <div class="sec-header">
+    <div class="section-title">Practice Sources</div>
+    <button class="btn btn-ghost btn-sm" onclick="openModal('source')">+ Add Source</button>
+  </div>
+  <div class="info-box">Add links to any platform you practice from — Cracku, IMS, Testbook, TIME, your own PDFs, etc. Click to open directly.</div>
+  <div id="sourceList"></div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+  VA LOG
+═══════════════════════════════════════ -->
+<div class="view" id="view-va">
+<div class="container">
+  <div style="padding-top:14px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;">
+    <div>
+      <div class="page-title">VA LOG</div>
+      <div class="page-sub">Verbal Ability · Daily 10–15 Questions</div>
+    </div>
+    <button class="btn btn-teal" onclick="openModal('va')">+ Log VA Session</button>
+  </div>
+  <div class="grid-3" style="margin-bottom:24px;">
+    <div class="card">
+      <span class="card-label">Total VA Done</span>
+      <div class="card-val teal" id="vaTotalStat">0</div>
+      <div class="card-sub">questions answered</div>
+    </div>
+    <div class="card">
+      <span class="card-label">Today's Count</span>
+      <div class="card-val teal" id="vaTodayStat">0</div>
+      <div class="card-sub" id="vaTargetSub">target: 10 (workday)</div>
+    </div>
+    <div class="card">
+      <span class="card-label">Days on Target</span>
+      <div class="card-val teal" id="vaOnTarget">0</div>
+      <div class="card-sub">days hitting daily goal</div>
+    </div>
+  </div>
+  <div id="vaLogList"></div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+  AEON
+═══════════════════════════════════════ -->
+<div class="view" id="view-aeon">
+<div class="container">
+  <div style="padding-top:14px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;">
+    <div>
+      <div class="page-title">AEON ESSAYS</div>
+      <div class="page-sub">Add articles you read · Track completion</div>
+    </div>
+    <button class="btn btn-purple" onclick="openModal('aeon')">+ Add Aeon Article</button>
+  </div>
+  <div class="info-box">
+    Go to <a href="https://aeon.co/essays" target="_blank" style="color:var(--teal);">aeon.co/essays</a> → read an essay → come back and log it here. Paste the link so you can revisit it anytime.
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center;">
+    <button class="btn btn-ghost btn-sm" id="aFAll" onclick="setAF('all')">All</button>
+    <button class="btn btn-ghost btn-sm" id="aFDone" onclick="setAF('done')">Read</button>
+    <button class="btn btn-ghost btn-sm" id="aFPend" onclick="setAF('pending')">Unread</button>
+    <div style="margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--muted);" id="aeonProg"></div>
+  </div>
+  <div id="aeonList"></div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+  MOCKS
+═══════════════════════════════════════ -->
+<div class="view" id="view-mocks">
+<div class="container">
+  <div style="padding-top:14px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;">
+    <div>
+      <div class="page-title">SECTIONAL MOCKS</div>
+      <div class="page-sub">Target: 60 total · 2–3 per week</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-gold" onclick="openModal('addmock')">+ Add Mock Slot</button>
+      <button class="btn btn-blue" onclick="openModal('logmock')">+ Log Completed Mock</button>
+    </div>
+  </div>
+
+  <div class="grid-3" style="margin-bottom:24px;">
+    <div class="card">
+      <span class="card-label">Mocks Done</span>
+      <div class="card-val blue" id="mocksDone">0</div>
+      <div class="card-sub">of 60 target</div>
+      <div class="pbar-wrap"><div class="pbar-track"><div class="pbar-fill blue" id="pbMocks2" style="width:0%"></div></div>
+      <div class="pbar-labels"><span id="pbMocks2p">0%</span><span>60</span></div></div>
+    </div>
+    <div class="card">
+      <span class="card-label">Avg Score</span>
+      <div class="card-val blue" id="mocksAvg">—</div>
+      <div class="card-sub">across all logged</div>
+    </div>
+    <div class="card">
+      <span class="card-label">Best Score</span>
+      <div class="card-val" style="color:var(--green);" id="mocksBest">—</div>
+      <div class="card-sub">personal best</div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>How to use:</strong> Click <em>Add Mock Slot</em> to create a numbered slot with a name and access link. When you've completed a mock, click <em>Log Completed Mock</em> to record your score. Each slot stays numbered (Mock 1, Mock 2…) so your history is always in order.
+  </div>
+
+  <div id="mockSlotList"></div>
+  <div class="divider"></div>
+  <div class="sec-header"><div class="section-title">Completed Mock Log</div></div>
+  <div id="mockLogList"></div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+  CALENDAR
+═══════════════════════════════════════ -->
+<div class="view" id="view-calendar">
+<div class="container">
+  <div style="padding-top:14px;margin-bottom:20px;">
+    <div class="page-title">CALENDAR</div>
+    <div class="page-sub">Your complete study history</div>
+  </div>
+  <div class="card" style="margin-bottom:16px;">
+    <div class="cal-header">
+      <button class="cal-nav" onclick="calPrev()">&#8592;</button>
+      <div class="cal-month" id="calLabel"></div>
+      <button class="cal-nav" onclick="calNext()">&#8594;</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:20px;">
+    <div class="leg-item"><div class="cal-pip rc" style="width:11px;height:11px;border-radius:3px;"></div>&nbsp;RC Done</div>
+    <div class="leg-item"><div class="cal-pip va" style="width:11px;height:11px;border-radius:3px;"></div>&nbsp;VA Done</div>
+    <div class="leg-item"><div class="cal-pip aeon" style="width:11px;height:11px;border-radius:3px;"></div>&nbsp;Aeon Read</div>
+  </div>
+  <div class="sec-header">
+    <div class="section-title" id="calDetailTitle">Click a day to see details</div>
+  </div>
+  <div id="calDetail"></div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+  MODALS
+═══════════════════════════════════════ -->
+
+<!-- ADD RC -->
+<div class="modal-overlay" id="modal-rc">
+<div class="modal">
+  <div class="modal-title">Log an RC</div>
+  <div class="form-group">
+    <label class="form-label">Source</label>
+    <select class="form-select" id="rSrc" onchange="rcSrcToggle()">
+      <option value="rc99">RC99 (from the PDF)</option>
+      <option value="source">From a Practice Source</option>
+      <option value="external">Other / External</option>
+    </select>
+  </div>
+  <div class="form-group" id="rSrcRow">
+    <label class="form-label">Which Source?</label>
+    <select class="form-select" id="rSrcSel"></select>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Passage Title / Topic</label>
+    <input class="form-input" id="rTopic" placeholder="e.g. Philosophy of Language, Ecological Ethics…">
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label class="form-label">Questions Attempted</label>
+      <input type="number" class="form-input" id="rQ" min="1" max="8" value="3">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Correct</label>
+      <input type="number" class="form-input" id="rC" min="0" max="8" value="0">
+    </div>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Date</label>
+    <input type="date" class="form-input" id="rDate">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Notes (optional)</label>
+    <textarea class="form-textarea" id="rNotes" placeholder="Difficult vocab, error pattern, key argument…"></textarea>
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal('modal-rc')">Cancel</button>
+    <button class="btn btn-gold" onclick="saveRC()">Save RC</button>
+  </div>
+</div>
+</div>
+
+<!-- ADD VA -->
+<div class="modal-overlay" id="modal-va">
+<div class="modal">
+  <div class="modal-title">Log VA Session</div>
+  <div class="form-group">
+    <label class="form-label">Question Type</label>
+    <select class="form-select" id="vType">
+      <option>Para Jumbles (PJ)</option>
+      <option>Para Summary</option>
+      <option>Odd Sentence Out</option>
+      <option>Fill in the Blanks</option>
+      <option>Mixed VA</option>
+    </select>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label class="form-label">Questions Attempted</label>
+      <input type="number" class="form-input" id="vCount" min="1" max="50" value="10">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Correct</label>
+      <input type="number" class="form-input" id="vCorr" min="0" max="50" value="0">
+    </div>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Source / Platform</label>
+    <input class="form-input" id="vSrc" placeholder="e.g. IMS material, Cracku, TIME AIMCATs…">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Date</label>
+    <input type="date" class="form-input" id="vDate">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Notes</label>
+    <textarea class="form-textarea" id="vNotes" placeholder="Error pattern, tricky question notes…"></textarea>
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal('modal-va')">Cancel</button>
+    <button class="btn btn-teal" onclick="saveVA()">Save VA Log</button>
+  </div>
+</div>
+</div>
+
+<!-- ADD SOURCE -->
+<div class="modal-overlay" id="modal-source">
+<div class="modal">
+  <div class="modal-title">Add Practice Source</div>
+  <div class="form-group">
+    <label class="form-label">Source Name</label>
+    <input class="form-input" id="srcName" placeholder="e.g. Cracku CAT RCs, IMS RC Module, RC99 PDF…">
+  </div>
+  <div class="form-group">
+    <label class="form-label">URL / Link</label>
+    <input class="form-input" id="srcUrl" placeholder="https://…">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Category</label>
+    <select class="form-select" id="srcCat">
+      <option>RC Practice</option>
+      <option>VA Practice</option>
+      <option>Sectional Mocks</option>
+      <option>Full Mocks</option>
+      <option>Study Material</option>
+      <option>Other</option>
+    </select>
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal('modal-source')">Cancel</button>
+    <button class="btn btn-gold" onclick="saveSource()">Add Source</button>
+  </div>
+</div>
+</div>
+
+<!-- RC99 LOG SESSION -->
+<div class="modal-overlay" id="modal-rc99log">
+<div class="modal">
+  <div class="modal-title">Log RC99 Session</div>
+  <div class="form-group">
+    <label class="form-label">RCs Completed Today (from RC99)</label>
+    <input type="number" class="form-input" id="r99Count" min="1" max="10" value="3" placeholder="How many passages did you do today?">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Passage Numbers (optional)</label>
+    <input class="form-input" id="r99Nums" placeholder="e.g. 14, 15, 16">
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label class="form-label">Questions Attempted</label>
+      <input type="number" class="form-input" id="r99Q" value="9">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Correct</label>
+      <input type="number" class="form-input" id="r99C" value="0">
+    </div>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Date</label>
+    <input type="date" class="form-input" id="r99Date">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Notes</label>
+    <textarea class="form-textarea" id="r99Notes" placeholder="Difficult passages, vocab, patterns noticed…"></textarea>
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal('modal-rc99log')">Cancel</button>
+    <button class="btn btn-gold" onclick="saveRC99Session()">Save Session</button>
+  </div>
+</div>
+</div>
+
+<!-- ADD AEON -->
+<div class="modal-overlay" id="modal-aeon">
+<div class="modal">
+  <div class="modal-title">Add Aeon Article</div>
+  <div class="form-group">
+    <label class="form-label">Article Title</label>
+    <input class="form-input" id="aTitle" placeholder="e.g. Why free will is real even if determinism is true">
+  </div>
+  <div class="form-group">
+    <label class="form-label">URL</label>
+    <input class="form-input" id="aUrl" placeholder="https://aeon.co/essays/…">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Category / Topic</label>
+    <input class="form-input" id="aCat" placeholder="e.g. Philosophy, Economics, History…">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Status</label>
+    <select class="form-select" id="aStatus">
+      <option value="unread">Adding to read later</option>
+      <option value="read">Already read it</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Date Added / Read</label>
+    <input type="date" class="form-input" id="aDate">
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal('modal-aeon')">Cancel</button>
+    <button class="btn btn-purple" onclick="saveAeon()">Add Article</button>
+  </div>
+</div>
+</div>
+
+<!-- ADD MOCK SLOT -->
+<div class="modal-overlay" id="modal-addmock">
+<div class="modal">
+  <div class="modal-title">Add Mock Slot</div>
+  <div class="form-group">
+    <label class="form-label">Mock Name / Platform</label>
+    <input class="form-input" id="mSlotName" placeholder="e.g. IMS SIMCAT 1, TIME AIMCAT 2025-01, Cracku Mock 3…">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Access Link (paste the URL to take the mock)</label>
+    <input class="form-input" id="mSlotUrl" placeholder="https://…">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Notes (optional)</label>
+    <input class="form-input" id="mSlotNotes" placeholder="e.g. Scheduled for Sunday, full syllabus mock…">
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal('modal-addmock')">Cancel</button>
+    <button class="btn btn-gold" onclick="saveMockSlot()">Add Slot</button>
+  </div>
+</div>
+</div>
+
+<!-- LOG COMPLETED MOCK -->
+<div class="modal-overlay" id="modal-logmock">
+<div class="modal">
+  <div class="modal-title">Log Completed Mock</div>
+  <div class="form-group">
+    <label class="form-label">Select Mock Slot</label>
+    <select class="form-select" id="mLogSlot"></select>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label class="form-label">Total VARC Score</label>
+      <input type="number" class="form-input" id="mScore" min="-24" max="72" placeholder="e.g. 42">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Percentile (if known)</label>
+      <input type="number" class="form-input" id="mPct" min="0" max="100" step="0.1" placeholder="e.g. 87.5">
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label class="form-label">RC Score</label>
+      <input type="number" class="form-input" id="mRCSc" placeholder="e.g. 30">
+    </div>
+    <div class="form-group">
+      <label class="form-label">VA Score</label>
+      <input type="number" class="form-input" id="mVASc" placeholder="e.g. 12">
+    </div>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Date</label>
+    <input type="date" class="form-input" id="mDate">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Error Analysis / Takeaway</label>
+    <textarea class="form-textarea" id="mNotes" placeholder="What went wrong, what to fix next time…"></textarea>
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal('modal-logmock')">Cancel</button>
+    <button class="btn btn-blue" onclick="saveLogMock()">Log Mock</button>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════
+  JAVASCRIPT
+═══════════════════════════════════════ -->
+<script>
+// ── STORAGE + GITHUB GIST SYNC ───────────────────────────
+// Local cache (in-memory, mirrored to localStorage for offline resilience)
+const LS = {
+  get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},
+  set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))
+};
+
+// ── GIST CONFIG ──
+const GH_CFG_KEY = 'vw_gh_cfg'; // stores {token, gistId}
+function getGHCfg(){return LS.get(GH_CFG_KEY,null);}
+function setGHCfg(v){LS.set(GH_CFG_KEY,v);}
+
+// ── DATA KEYS ──
+const DATA_KEYS = ['vw_rc','vw_va','vw_aeon','vw_mslots','vw_mlog','vw_sources','vw_rc99'];
+const GIST_FILENAME = 'varc_warroom_data.json';
+
+// ── SYNC STATE ──
+let _syncDebounce = null;
+let _syncStatus = 'offline'; // offline | syncing | synced | error
+let _lastPullHash = null;
+
+function setSyncUI(state, label){
+  _syncStatus = state;
+  const pill = document.getElementById('syncPill');
+  const icon = document.getElementById('syncIcon');
+  const lbl = document.getElementById('syncLabel');
+  if(!pill) return;
+  pill.className = 'sync-pill ' + state;
+  const icons = {offline:'⬡', syncing:'↻', synced:'✓', error:'✗'};
+  icon.textContent = icons[state] || '⬡';
+  lbl.textContent = label || state;
+}
+
+// ── PULL FROM GIST ──
+async function pullFromGist(cfg){
+  if(!cfg || !cfg.token || !cfg.gistId) return false;
+  setSyncUI('syncing','pulling…');
+  try {
+    const r = await fetch(`https://api.github.com/gists/${cfg.gistId}`, {
+      headers:{ Authorization:`token ${cfg.token}`, Accept:'application/vnd.github.v3+json' }
+    });
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const data = await r.json();
+    const raw = data.files?.[GIST_FILENAME]?.content;
+    if(!raw) throw new Error('File not found in gist');
+    const parsed = JSON.parse(raw);
+    // Write each key to localStorage
+    DATA_KEYS.forEach(k => { if(parsed[k] !== undefined) LS.set(k, parsed[k]); });
+    _lastPullHash = raw;
+    setSyncUI('synced','synced');
+    return true;
+  } catch(e) {
+    setSyncUI('error','pull failed');
+    console.error('Gist pull error:', e);
+    return false;
+  }
+}
+
+// ── PUSH TO GIST ──
+async function pushToGist(){
+  const cfg = getGHCfg();
+  if(!cfg || !cfg.token || !cfg.gistId){ setSyncUI('offline','not set up'); return; }
+  setSyncUI('syncing','saving…');
+  const payload = {};
+  DATA_KEYS.forEach(k => { payload[k] = LS.get(k, k.endsWith('99') ? {link:'',sessions:[]} : []); });
+  const content = JSON.stringify(payload, null, 2);
+  if(content === _lastPullHash){ setSyncUI('synced','synced'); return; } // no change
+  try {
+    const r = await fetch(`https://api.github.com/gists/${cfg.gistId}`, {
+      method:'PATCH',
+      headers:{ Authorization:`token ${cfg.token}`, Accept:'application/vnd.github.v3+json', 'Content-Type':'application/json' },
+      body: JSON.stringify({ files:{ [GIST_FILENAME]:{ content } } })
+    });
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    _lastPullHash = content;
+    setSyncUI('synced','synced');
+  } catch(e) {
+    setSyncUI('error','save failed');
+    console.error('Gist push error:', e);
+  }
+}
+
+// ── DEBOUNCED PUSH ── (called after every local save)
+function schedulePush(){
+  clearTimeout(_syncDebounce);
+  setSyncUI('syncing','saving…');
+  _syncDebounce = setTimeout(pushToGist, 1500);
+}
+
+// ── CREATE NEW GIST ──
+async function createGist(token){
+  const payload = {};
+  DATA_KEYS.forEach(k => { payload[k] = LS.get(k, k==='vw_rc99' ? {link:'',sessions:[]} : []); });
+  const content = JSON.stringify(payload, null, 2);
+  const r = await fetch('https://api.github.com/gists', {
+    method:'POST',
+    headers:{ Authorization:`token ${token}`, Accept:'application/vnd.github.v3+json', 'Content-Type':'application/json' },
+    body: JSON.stringify({
+      description:'VARC War Room — CAT 2026 data',
+      public: false,
+      files:{ [GIST_FILENAME]:{ content } }
+    })
+  });
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  const data = await r.json();
+  return data.id;
+}
+
+// ── CONFIG MODAL FUNCTIONS ──
+function openGHConfig(){
+  const cfg = getGHCfg();
+  document.getElementById('ghToken').value = cfg?.token || '';
+  document.getElementById('ghGistId').value = cfg?.gistId || '';
+  document.getElementById('ghStatusMsg').className = 'gh-status-msg';
+  document.getElementById('ghStatusMsg').textContent = '';
+  if(cfg?.gistId){
+    document.getElementById('ghGistIdDisplay').style.display = 'block';
+    document.getElementById('ghGistIdVal').textContent = cfg.gistId;
+  } else {
+    document.getElementById('ghGistIdDisplay').style.display = 'none';
+  }
+  document.getElementById('modal-gh').classList.add('show');
+}
+
+function copyGistId(){
+  const id = getGHCfg()?.gistId;
+  if(!id) return;
+  navigator.clipboard.writeText(id).then(()=>toast('Gist ID copied!')).catch(()=>{});
+}
+
+async function testAndSaveGHConfig(){
+  const token = document.getElementById('ghToken').value.trim();
+  let gistId = document.getElementById('ghGistId').value.trim();
+  const msg = document.getElementById('ghStatusMsg');
+  const btn = document.getElementById('ghConnectBtn');
+  if(!token){ msg.className='gh-status-msg show fail'; msg.textContent='⚠ Token is required.'; return; }
+  btn.textContent = 'Connecting…'; btn.disabled = true;
+  msg.className = 'gh-status-msg';
+  try {
+    if(!gistId){
+      // Create a new gist
+      msg.className='gh-status-msg show'; msg.style.color='var(--blue)'; msg.textContent='Creating new private Gist…';
+      gistId = await createGist(token);
+    } else {
+      // Validate existing gist
+      const r = await fetch(`https://api.github.com/gists/${gistId}`, {
+        headers:{ Authorization:`token ${token}`, Accept:'application/vnd.github.v3+json' }
+      });
+      if(!r.ok) throw new Error('Could not access Gist. Check the ID and token.');
+      // Pull data from existing gist
+      const data = await r.json();
+      const raw = data.files?.[GIST_FILENAME]?.content;
+      if(raw){
+        const parsed = JSON.parse(raw);
+        DATA_KEYS.forEach(k => { if(parsed[k] !== undefined) LS.set(k, parsed[k]); });
+        _lastPullHash = raw;
+      }
+    }
+    setGHCfg({token, gistId});
+    document.getElementById('ghGistIdDisplay').style.display = 'block';
+    document.getElementById('ghGistIdVal').textContent = gistId;
+    document.getElementById('ghGistId').value = gistId;
+    msg.className='gh-status-msg show ok';
+    msg.textContent = '✓ Connected! Your data is now syncing via GitHub Gist.';
+    setSyncUI('synced','synced');
+    setTimeout(()=>{ closeModal('modal-gh'); renderDash(); }, 1400);
+  } catch(e){
+    msg.className='gh-status-msg show fail';
+    msg.textContent = '✗ ' + e.message;
+    setSyncUI('error','error');
+  }
+  btn.textContent = 'Connect & Sync'; btn.disabled = false;
+}
+
+function clearGHConfig(){
+  if(!confirm('Remove GitHub sync config? Your local data is kept.')) return;
+  localStorage.removeItem(GH_CFG_KEY);
+  setSyncUI('offline','not set up');
+  closeModal('modal-gh');
+  toast('GitHub config cleared');
+}
+
+// ── WRAPPED GETTERS / SETTERS (drop-in replacements) ──
+const getRCLog   = ()=>LS.get('vw_rc',[]);
+const getVALog   = ()=>LS.get('vw_va',[]);
+const getAeonLog = ()=>LS.get('vw_aeon',[]);
+const getMSlots  = ()=>LS.get('vw_mslots',[]);
+const getMLog    = ()=>LS.get('vw_mlog',[]);
+const getSources = ()=>LS.get('vw_sources',[]);
+const getRC99    = ()=>LS.get('vw_rc99',{link:'',sessions:[]});
+const saveRCLog  = v=>{LS.set('vw_rc',v); schedulePush();};
+const saveVALog  = v=>{LS.set('vw_va',v); schedulePush();};
+const saveAeonLog= v=>{LS.set('vw_aeon',v); schedulePush();};
+const saveMSlots = v=>{LS.set('vw_mslots',v); schedulePush();};
+const saveMLog   = v=>{LS.set('vw_mlog',v); schedulePush();};
+const saveSources= v=>{LS.set('vw_sources',v); schedulePush();};
+const saveRC99   = v=>{LS.set('vw_rc99',v); schedulePush();};
+
+const today = ()=>new Date().toISOString().slice(0,10);
+const fmt = d=>{if(!d)return'';const dt=new Date(d+'T00:00:00');return dt.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});};
+const isWeekend = (dateStr)=>{ const d=new Date(dateStr+'T00:00:00'); return d.getDay()===0||d.getDay()===6; };
+const rcTarget = (dateStr)=>isWeekend(dateStr)?4:3;
+const vaTarget = (dateStr)=>isWeekend(dateStr)?15:10;
+
+// ── NAV ──────────────────────────────────────────────────
+const VIEWS = ['dash','rc99','va','aeon','mocks','calendar'];
+function showView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.querySelectorAll('.nav-tab')[VIEWS.indexOf(name)].classList.add('active');
+  const renders={dash:renderDash,rc99:renderRC99,va:renderVA,aeon:renderAeon,mocks:renderMocks,calendar:()=>renderCal()};
+  if(renders[name]) renders[name]();
+}
+
+// ── TOAST ─────────────────────────────────────────────────
+let tTimer;
+function toast(msg,type='success'){
+  const el=document.getElementById('toast');
+  el.textContent=(type==='success'?'✓ ':'✗ ')+msg;
+  el.className='toast show '+type;
+  clearTimeout(tTimer);
+  tTimer=setTimeout(()=>el.classList.remove('show'),2800);
+}
+
+// ── MODAL ─────────────────────────────────────────────────
+function openModal(type){
+  const todayStr=today();
+  if(type==='rc'){
+    document.getElementById('rDate').value=todayStr;
+    rcSrcToggle();
+    document.getElementById('modal-rc').classList.add('show');
+  } else if(type==='va'){
+    document.getElementById('vDate').value=todayStr;
+    document.getElementById('modal-va').classList.add('show');
+  } else if(type==='source'){
+    document.getElementById('modal-source').classList.add('show');
+  } else if(type==='rc99log'){
+    document.getElementById('r99Date').value=todayStr;
+    document.getElementById('modal-rc99log').classList.add('show');
+  } else if(type==='aeon'){
+    document.getElementById('aDate').value=todayStr;
+    document.getElementById('modal-aeon').classList.add('show');
+  } else if(type==='addmock'){
+    document.getElementById('modal-addmock').classList.add('show');
+  } else if(type==='logmock'){
+    document.getElementById('mDate').value=todayStr;
+    const slots=getMSlots();
+    const done=new Set(getMLog().map(m=>m.slotId));
+    const sel=document.getElementById('mLogSlot');
+    sel.innerHTML=slots.length===0
+      ?'<option>No slots added yet</option>'
+      :slots.map((s,i)=>`<option value="${s.id}">${i+1}. ${s.name}${done.has(s.id)?' (done)':''}</option>`).join('');
+    document.getElementById('modal-logmock').classList.add('show');
+  }
+}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show');}));
+
+function rcSrcToggle(){
+  const src=document.getElementById('rSrc').value;
+  const row=document.getElementById('rSrcRow');
+  if(src==='source'){
+    const sources=getSources();
+    document.getElementById('rSrcSel').innerHTML=sources.length===0
+      ?'<option>No sources added yet</option>'
+      :sources.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+    row.style.display='';
+  } else {
+    row.style.display='none';
+  }
+}
+
+// ── SAVE FUNCTIONS ────────────────────────────────────────
+function saveRC(){
+  const src=document.getElementById('rSrc').value;
+  const topic=(document.getElementById('rTopic').value||'').trim()||'Untitled RC';
+  const q=+document.getElementById('rQ').value||3;
+  const c=+document.getElementById('rC').value||0;
+  const date=document.getElementById('rDate').value;
+  const notes=document.getElementById('rNotes').value;
+  let srcLabel='External';
+  if(src==='rc99') srcLabel='RC99';
+  else if(src==='source'){
+    const s=getSources().find(x=>x.id===document.getElementById('rSrcSel').value);
+    srcLabel=s?s.name:'Source';
+  }
+  const entry={id:'rc'+Date.now(),date,topic,source:srcLabel,questions:q,correct:c,notes};
+  const log=getRCLog(); log.push(entry); saveRCLog(log);
+  closeModal('modal-rc');
+  toast(`RC saved! Total: ${log.length}/400`);
+  renderDash();
+}
+
+function saveVA(){
+  const type=document.getElementById('vType').value;
+  const count=+document.getElementById('vCount').value||0;
+  const correct=+document.getElementById('vCorr').value||0;
+  const source=document.getElementById('vSrc').value;
+  const date=document.getElementById('vDate').value;
+  const notes=document.getElementById('vNotes').value;
+  const entry={id:'va'+Date.now(),date,type,count,correct,source,notes};
+  const log=getVALog(); log.push(entry); saveVALog(log);
+  closeModal('modal-va');
+  toast(`VA logged: ${count} questions`);
+  if(document.getElementById('view-va').classList.contains('active')) renderVA();
+  renderDash();
+}
+
+function saveSource(){
+  const name=(document.getElementById('srcName').value||'').trim();
+  const url=(document.getElementById('srcUrl').value||'').trim();
+  const cat=document.getElementById('srcCat').value;
+  if(!name){toast('Enter a name','error');return;}
+  const entry={id:'src'+Date.now(),name,url,cat};
+  const list=getSources(); list.push(entry); saveSources(list);
+  closeModal('modal-source');
+  document.getElementById('srcName').value='';
+  document.getElementById('srcUrl').value='';
+  toast('Source added!');
+  if(document.getElementById('view-rc99').classList.contains('active')) renderRC99();
+}
+
+function saveRC99Session(){
+  const count=+document.getElementById('r99Count').value||1;
+  const nums=document.getElementById('r99Nums').value;
+  const q=+document.getElementById('r99Q').value||0;
+  const c=+document.getElementById('r99C').value||0;
+  const date=document.getElementById('r99Date').value;
+  const notes=document.getElementById('r99Notes').value;
+  const rc99=getRC99();
+  rc99.sessions.push({id:'r99'+Date.now(),date,count,nums,questions:q,correct:c,notes});
+  saveRC99(rc99);
+  // Also add to RC log
+  const rcLog=getRCLog();
+  for(let i=0;i<count;i++){
+    rcLog.push({id:'rc'+Date.now()+i,date,topic:`RC99 Passage${nums?' #'+(nums.split(',')[i]||''):''} `,source:'RC99',questions:Math.round(q/count),correct:Math.round(c/count),notes});
+  }
+  saveRCLog(rcLog);
+  closeModal('modal-rc99log');
+  toast(`RC99: ${count} passages logged!`);
+  renderRC99();
+  renderDash();
+}
+
+function saveAeon(){
+  const title=(document.getElementById('aTitle').value||'').trim();
+  const url=document.getElementById('aUrl').value.trim();
+  const cat=document.getElementById('aCat').value||'General';
+  const status=document.getElementById('aStatus').value;
+  const date=document.getElementById('aDate').value;
+  if(!title){toast('Enter a title','error');return;}
+  const entry={id:'aeon'+Date.now(),title,url,cat,read:status==='read',date};
+  const log=getAeonLog(); log.push(entry); saveAeonLog(log);
+  closeModal('modal-aeon');
+  document.getElementById('aTitle').value='';
+  document.getElementById('aUrl').value='';
+  toast('Aeon article added!');
+  if(document.getElementById('view-aeon').classList.contains('active')) renderAeon();
+  renderDash();
+}
+
+function saveMockSlot(){
+  const name=(document.getElementById('mSlotName').value||'').trim();
+  const url=document.getElementById('mSlotUrl').value.trim();
+  const notes=document.getElementById('mSlotNotes').value;
+  if(!name){toast('Enter a mock name','error');return;}
+  const list=getMSlots();
+  list.push({id:'ms'+Date.now(),name,url,notes});
+  saveMSlots(list);
+  closeModal('modal-addmock');
+  document.getElementById('mSlotName').value='';
+  document.getElementById('mSlotUrl').value='';
+  toast('Mock slot added!');
+  if(document.getElementById('view-mocks').classList.contains('active')) renderMocks();
+}
+
+function saveLogMock(){
+  const slotId=document.getElementById('mLogSlot').value;
+  const score=document.getElementById('mScore').value;
+  const pct=document.getElementById('mPct').value;
+  const rcSc=document.getElementById('mRCSc').value;
+  const vaSc=document.getElementById('mVASc').value;
+  const date=document.getElementById('mDate').value;
+  const notes=document.getElementById('mNotes').value;
+  const entry={id:'ml'+Date.now(),slotId,date,score:score?+score:null,pct:pct?+pct:null,rcScore:rcSc?+rcSc:null,vaScore:vaSc?+vaSc:null,notes};
+  const log=getMLog(); log.push(entry); saveMLog(log);
+  closeModal('modal-logmock');
+  toast('Mock score logged!');
+  renderMocks();
+  renderDash();
+}
+
+// ── WEEKLY CALC ───────────────────────────────────────────
+function getWeekDates(){
+  const d=new Date();
+  const day=d.getDay(); // 0=Sun
+  const mon=new Date(d); mon.setDate(d.getDate()-(day===0?6:day-1));
+  const dates=[];
+  for(let i=0;i<7;i++){
+    const dd=new Date(mon); dd.setDate(mon.getDate()+i);
+    dates.push(dd.toISOString().slice(0,10));
+  }
+  return dates;
+}
+
+function calcWeeklyTargets(weekDates){
+  let targetRC=0,targetVA=0;
+  weekDates.forEach(d=>{targetRC+=rcTarget(d);targetVA+=vaTarget(d);});
+  return{targetRC,targetVA};
+}
+
+function calcWeeklyDone(weekDates){
+  const rcLog=getRCLog(); const vaLog=getVALog();
+  let doneRC=0,doneVA=0;
+  weekDates.forEach(d=>{
+    doneRC+=rcLog.filter(r=>r.date===d).length;
+    doneVA+=vaLog.filter(v=>v.date===d).reduce((a,b)=>a+b.count,0);
+  });
+  return{doneRC,doneVA};
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────
+function renderDash(){
+  const todayStr=today();
+  const rcLog=getRCLog(); const vaLog=getVALog(); const aeonLog=getAeonLog(); const mLog=getMLog();
+  const rc99=getRC99();
+
+  // Today
+  const tdRC=rcLog.filter(r=>r.date===todayStr).length;
+  const tdVAEntries=vaLog.filter(v=>v.date===todayStr);
+  const tdVA=tdVAEntries.reduce((a,b)=>a+b.count,0);
+  const tdAeon=aeonLog.filter(a=>a.read&&a.date===todayStr).length;
+  const tRC=rcTarget(todayStr); const tVA=vaTarget(todayStr);
+  const isWE=isWeekend(todayStr);
+
+  document.getElementById('tdRC').textContent=tdRC;
+  document.getElementById('tdRCTarget').textContent='/'+tRC;
+  document.getElementById('tdRCType').textContent=isWE?'Weekend target':'Working day target';
+  document.getElementById('tdVA').textContent=Math.min(tdVA,tVA);
+  document.getElementById('tdVATarget').textContent='/'+tVA;
+  document.getElementById('tdVAType').textContent=isWE?'Weekend target':'Working day target';
+  document.getElementById('tdAeon').textContent=Math.min(tdAeon,1);
+
+  const rcDots=document.getElementById('tdRCDots');
+  rcDots.innerHTML=Array(tRC).fill(0).map((_,i)=>`<div class="t-dot rc-d ${i<tdRC?'done':''}">${i<tdRC?'✓':''}</div>`).join('');
+  const vaDots=document.getElementById('tdVADots');
+  vaDots.innerHTML=Array(Math.min(tVA,15)).fill(0).map((_,i)=>`<div class="t-dot va-d ${i<tdVA?'done':''}"></div>`).join('');
+  document.getElementById('tdAeonDots').innerHTML=`<div class="t-dot aeon-d ${tdAeon>0?'done':''}">${tdAeon>0?'✓':''}</div>`;
+
+  // Weekly
+  renderWeekly();
+
+  // Stats
+  const totalRC=rcLog.length;
+  document.getElementById('stRC').textContent=totalRC;
+  document.getElementById('wallDone').textContent=totalRC;
+  const rcPct=Math.min(100,totalRC/400*100).toFixed(1);
+  document.getElementById('pbRC').style.width=rcPct+'%';
+  document.getElementById('pbRCp').textContent=rcPct+'%';
+
+  const totalVA=vaLog.reduce((a,b)=>a+b.count,0);
+  document.getElementById('stVA').textContent=totalVA;
+  const vaPct=Math.min(100,totalVA/900*100).toFixed(1);
+  document.getElementById('pbVA').style.width=vaPct+'%';
+  document.getElementById('pbVAp').textContent=vaPct+'%';
+  document.getElementById('pbVAt').textContent='900';
+
+  const totalMocks=mLog.length;
+  document.getElementById('stMocks').textContent=totalMocks;
+  const mPct=Math.min(100,totalMocks/60*100).toFixed(1);
+  document.getElementById('pbMocks').style.width=mPct+'%';
+  document.getElementById('pbMocksp').textContent=mPct+'%';
+
+  // RC99
+  const rc99done=rc99.sessions.reduce((a,b)=>a+b.count,0);
+  document.getElementById('stRC99').textContent=Math.min(rc99done,100);
+  const r99pct=Math.min(100,rc99done/100*100).toFixed(1);
+  document.getElementById('pbRC99').style.width=r99pct+'%';
+  document.getElementById('pbRC99p').textContent=r99pct+'%';
+
+  // Wall
+  const wall=document.getElementById('rcWall');
+  wall.innerHTML='';
+  for(let i=0;i<400;i++){
+    const c=document.createElement('div');
+    c.className='rc-cell'+(i<totalRC?' done':'');
+    c.title=i<totalRC?`RC #${i+1}: ${rcLog[i]?.topic||''}`:`Slot ${i+1}`;
+    wall.appendChild(c);
+  }
+
+  // Streak
+  document.getElementById('streakNum').textContent=calcStreak(rcLog,vaLog);
+
+  // Recent
+  const all=[
+    ...rcLog.map(r=>({...r,t:'rc',sd:r.date})),
+    ...vaLog.map(v=>({...v,t:'va',sd:v.date})),
+  ].sort((a,b)=>b.sd.localeCompare(a.sd)).slice(0,6);
+  const rl=document.getElementById('recentList');
+  if(!all.length){rl.innerHTML='<div class="empty">No activity yet. Start by adding an RC or VA session.</div>';return;}
+  rl.innerHTML=all.map(a=>{
+    if(a.t==='rc') return `<div class="log-item"><div class="log-icon rc">📖</div><div class="log-body"><div class="log-title">${a.topic}</div><div class="log-meta">${a.source} · ${a.correct}/${a.questions} correct</div></div><div class="log-right"><div class="log-date">${fmt(a.date)}</div></div></div>`;
+    return `<div class="log-item"><div class="log-icon va">📝</div><div class="log-body"><div class="log-title">${a.type} · ${a.count} questions</div><div class="log-meta">${a.source||'—'} · ${a.correct}/${a.count} correct</div></div><div class="log-right"><div class="log-date">${fmt(a.date)}</div></div></div>`;
+  }).join('');
+}
+
+function renderWeekly(){
+  const weekDates=getWeekDates();
+  const {targetRC,targetVA}=calcWeeklyTargets(weekDates);
+  const {doneRC,doneVA}=calcWeeklyDone(weekDates);
+  const rcLog=getRCLog(); const vaLog=getVALog();
+  const isWE=isWeekend(today());
+  const pRC=Math.min(100,doneRC/targetRC*100);
+  const pVA=Math.min(100,doneVA/targetVA*100);
+  const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const dayItems=weekDates.map((d,i)=>{
+    const dayRC=rcLog.filter(r=>r.date===d).length;
+    const dayVA=vaLog.filter(v=>v.date===d).reduce((a,b)=>a+b.count,0);
+    const isT=d===today();
+    const tR=rcTarget(d); const tV=vaTarget(d);
+    const done=(dayRC>=tR&&dayVA>=tV);
+    return `<div class="day-cell ${isT?'today-cell':''} ${done?'done-cell':''}">
+      <div class="day-cell-name">${DAYS[i]}</div>
+      <div class="day-cell-pips">
+        ${Array(Math.min(dayRC,tR)).fill('<div class="day-pip rc"></div>').join('')}
+        ${Array(Math.max(0,tR-dayRC)).fill('<div class="day-pip" style="background:var(--border2)"></div>').join('')}
+      </div>
+      <div style="font-family:var(--mono);font-size:8px;color:${dayVA>=tV?'var(--teal)':'var(--muted)'};margin-top:3px;">${Math.min(dayVA,tV)}/${tV}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('weeklyBlock').innerHTML=`
+    <div class="weekly-header">
+      <div class="weekly-title">THIS WEEK</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <span class="weekly-badge ${isWE?'weekend':'workday'}">${isWE?'Weekend today (4RC / 15VA)':'Workday today (3RC / 10VA)'}</span>
+        <span class="weekly-badge">Week target: ${targetRC} RC · ${targetVA} VA</span>
+      </div>
+    </div>
+    <div class="weekly-rows">
+      <div class="weekly-row">
+        <div class="weekly-row-label">RC</div>
+        <div class="pbar-track"><div class="pbar-fill" style="width:${pRC}%"></div></div>
+        <div class="weekly-row-right" style="color:${doneRC>=targetRC?'var(--green)':'var(--gold)'};">${doneRC} / ${targetRC}</div>
+      </div>
+      <div class="weekly-row">
+        <div class="weekly-row-label">VA</div>
+        <div class="pbar-track"><div class="pbar-fill teal" style="width:${pVA}%"></div></div>
+        <div class="weekly-row-right" style="color:${doneVA>=targetVA?'var(--green)':'var(--teal)'};">${doneVA} / ${targetVA}</div>
+      </div>
+    </div>
+    <div class="day-breakdown">${dayItems}</div>
+  `;
+}
+
+function calcStreak(rcLog,vaLog){
+  let streak=0; const d=new Date();
+  for(let i=0;i<180;i++){
+    const ds=d.toISOString().slice(0,10);
+    const hasRC=rcLog.some(r=>r.date===ds);
+    const hasVA=vaLog.some(v=>v.date===ds);
+    if(hasRC||hasVA){streak++;d.setDate(d.getDate()-1);}
+    else if(i===0){d.setDate(d.getDate()-1);}
+    else break;
+  }
+  return streak;
+}
+
+// ── RC99 + SOURCES ────────────────────────────────────────
+function renderRC99(){
+  const rc99=getRC99();
+  const totalDone=Math.min(100,rc99.sessions.reduce((a,b)=>a+b.count,0));
+  document.getElementById('rc99Count').textContent=totalDone;
+  document.getElementById('rc99Bar').style.width=(totalDone)+'%';
+  document.getElementById('rc99BarLabel').textContent=totalDone+' / 100';
+
+  const btn=document.getElementById('rc99LinkBtn');
+  const openLink=document.getElementById('rc99OpenLink');
+  if(rc99.link){
+    btn.textContent='Edit PDF Link';
+    openLink.style.display='inline-block';
+    openLink.href=rc99.link;
+  } else {
+    btn.textContent='Set PDF Link';
+    openLink.style.display='none';
+  }
+
+  const cells=document.getElementById('rc99Cells');
+  cells.innerHTML='';
+  for(let i=0;i<100;i++){
+    const c=document.createElement('div');
+    c.className='rc99-cell'+(i<totalDone?' done':'');
+    c.textContent=i+1; c.title=`Passage ${i+1}`;
+    cells.appendChild(c);
+  }
+
+  // Sessions
+  const sessions=rc99.sessions.slice().reverse();
+  const ll=document.getElementById('rc99LogList');
+  if(!sessions.length){ll.innerHTML='<div class="empty">No RC99 sessions logged yet.</div>';return;}
+  ll.innerHTML=sessions.map(s=>`<div class="log-item">
+    <div class="log-icon rc">📄</div>
+    <div class="log-body">
+      <div class="log-title">RC99 · ${s.count} passage${s.count>1?'s':''} ${s.nums?'(#'+s.nums+')':''}</div>
+      <div class="log-meta">${s.questions}Q · ${s.correct}/${s.questions} correct${s.notes?' · '+s.notes.slice(0,50):''}</div>
+    </div>
+    <div class="log-right">
+      <div class="log-date">${fmt(s.date)}</div>
+      <button class="btn btn-red btn-xs" onclick="deleteRC99Session('${s.id}')">✕</button>
+    </div>
+  </div>`).join('');
+
+  // Sources
+  const sources=getSources();
+  const sl=document.getElementById('sourceList');
+  if(!sources.length){sl.innerHTML='<div class="empty">No sources added. Add Cracku, IMS, your PDF links, etc.</div>';return;}
+  sl.innerHTML=sources.map((s,i)=>`<div class="source-card">
+    <div class="source-num">${i+1}</div>
+    <div class="source-body">
+      <div class="source-name">${s.name} <span class="tag tag-muted" style="font-size:9px;">${s.cat}</span></div>
+      <div class="source-url">${s.url||'No URL set'}</div>
+    </div>
+    ${s.url?`<a href="${s.url}" target="_blank" class="source-link">Open ↗</a>`:''}
+    <button class="btn btn-ghost btn-xs" onclick="editSource('${s.id}')">Edit</button>
+    <button class="btn btn-red btn-xs" onclick="deleteSource('${s.id}')">✕</button>
+  </div>`).join('');
+}
+
+function editRC99Link(){
+  const rc99=getRC99();
+  const url=prompt('Paste the link to your RC99 PDF or resource:',rc99.link||'');
+  if(url!==null){rc99.link=url.trim();saveRC99(rc99);renderRC99();toast('RC99 link updated!');}
+}
+
+function deleteRC99Session(id){
+  const rc99=getRC99();
+  rc99.sessions=rc99.sessions.filter(s=>s.id!==id);
+  saveRC99(rc99);
+  // also remove from rcLog
+  saveRCLog(getRCLog().filter(r=>r.id!==id));
+  renderRC99();renderDash();toast('Session deleted');
+}
+
+function editSource(id){
+  const sources=getSources();
+  const s=sources.find(x=>x.id===id);
+  if(!s) return;
+  const name=prompt('Source name:',s.name);
+  if(!name) return;
+  const url=prompt('URL:',s.url||'');
+  s.name=name.trim(); s.url=(url||'').trim();
+  saveSources(sources); renderRC99(); toast('Source updated!');
+}
+
+function deleteSource(id){
+  saveSources(getSources().filter(s=>s.id!==id));
+  renderRC99(); toast('Source deleted');
+}
+
+// ── VA LOG ────────────────────────────────────────────────
+function renderVA(){
+  const log=getVALog().slice().reverse();
+  const todayStr=today();
+  const total=getVALog().reduce((a,b)=>a+b.count,0);
+  const todayVA=log.filter(v=>v.date===todayStr).reduce((a,b)=>a+b.count,0);
+  const byDate={};
+  getVALog().forEach(v=>{byDate[v.date]=(byDate[v.date]||0)+v.count;});
+  const tVA=vaTarget(todayStr);
+  const onTarget=Object.entries(byDate).filter(([d,n])=>n>=vaTarget(d)).length;
+  document.getElementById('vaTotalStat').textContent=total;
+  document.getElementById('vaTodayStat').textContent=todayVA;
+  document.getElementById('vaTargetSub').textContent=`target: ${tVA} (${isWeekend(todayStr)?'weekend':'workday'})`;
+  document.getElementById('vaOnTarget').textContent=onTarget;
+  const ll=document.getElementById('vaLogList');
+  if(!log.length){ll.innerHTML='<div class="empty">No VA sessions yet.</div>';return;}
+  ll.innerHTML=log.map(v=>{
+    const pct=v.count>0?Math.round(v.correct/v.count*100):0;
+    return `<div class="log-item">
+      <div class="log-icon va">📝</div>
+      <div class="log-body">
+        <div class="log-title">${v.type} · ${v.count} questions</div>
+        <div class="log-meta">${v.source||'—'} · ${v.correct}/${v.count} (${pct}%)${v.notes?' · '+v.notes.slice(0,50):''}</div>
+      </div>
+      <div class="log-right">
+        <div class="log-date">${fmt(v.date)}</div>
+        <button class="btn btn-red btn-xs" onclick="deleteVA('${v.id}')">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function deleteVA(id){saveVALog(getVALog().filter(v=>v.id!==id));renderVA();renderDash();toast('VA entry deleted');}
+
+// ── AEON ──────────────────────────────────────────────────
+let aeonFilter='all';
+function setAF(f){
+  aeonFilter=f;
+  document.querySelectorAll('#aFAll,#aFDone,#aFPend').forEach(b=>b.classList.remove('btn-teal'));
+  document.getElementById(f==='all'?'aFAll':f==='done'?'aFDone':'aFPend').classList.add('btn-teal');
+  renderAeon();
+}
+function renderAeon(){
+  let log=getAeonLog();
+  const read=log.filter(a=>a.read).length;
+  document.getElementById('aeonProg').textContent=`${read} / ${log.length} read`;
+  if(aeonFilter==='done') log=log.filter(a=>a.read);
+  if(aeonFilter==='pending') log=log.filter(a=>!a.read);
+  log=[...log].reverse();
+  const ll=document.getElementById('aeonList');
+  if(!log.length){ll.innerHTML='<div class="empty">No Aeon articles added yet. Visit aeon.co, find an essay, add it here.</div>';return;}
+  ll.innerHTML=log.map(e=>`<div class="aeon-item ${e.read?'read':''}" id="aeon-${e.id}">
+    <div class="aeon-check" onclick="toggleAeon('${e.id}')">${e.read?'✓':''}</div>
+    <div class="aeon-meta">
+      <div class="aeon-title">${e.title}</div>
+      <div class="aeon-date-tag">${e.cat} · Added ${fmt(e.date)}${e.read?' · Read ✓':''}</div>
+    </div>
+    ${e.url?`<a href="${e.url}" target="_blank" class="aeon-open">Read ↗</a>`:''}
+    <button class="btn btn-red btn-xs" onclick="deleteAeon('${e.id}')">✕</button>
+  </div>`).join('');
+}
+function toggleAeon(id){
+  const log=getAeonLog();
+  const idx=log.findIndex(a=>a.id===id);
+  if(idx<0) return;
+  log[idx].read=!log[idx].read;
+  if(log[idx].read) log[idx].date=today();
+  saveAeonLog(log);
+  renderAeon(); renderDash(); toast(log[idx].read?'Marked as read!':'Marked unread');
+}
+function deleteAeon(id){
+  saveAeonLog(getAeonLog().filter(a=>a.id!==id));
+  renderAeon(); renderDash(); toast('Article deleted');
+}
+
+// ── MOCKS ─────────────────────────────────────────────────
+function renderMocks(){
+  const slots=getMSlots(); const mLog=getMLog().slice().reverse();
+  const doneIds=new Set(mLog.map(m=>m.slotId));
+  const done=mLog.length;
+  document.getElementById('mocksDone').textContent=done;
+  const pct=Math.min(100,done/60*100).toFixed(1);
+  document.getElementById('pbMocks2').style.width=pct+'%';
+  document.getElementById('pbMocks2p').textContent=pct+'%';
+  const scores=mLog.filter(m=>m.score!==null).map(m=>m.score);
+  if(scores.length){
+    document.getElementById('mocksAvg').textContent=(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1);
+    document.getElementById('mocksBest').textContent=Math.max(...scores);
+  }
+
+  // Slots
+  const sl=document.getElementById('mockSlotList');
+  if(!slots.length){sl.innerHTML='<div class="empty">No mock slots added yet. Click "+ Add Mock Slot" to create your numbered list.</div>';}
+  else {
+    sl.innerHTML=slots.map((s,i)=>{
+      const logged=mLog.filter(m=>m.slotId===s.id);
+      const isDone=doneIds.has(s.id);
+      const best=logged.length?Math.max(...logged.map(m=>m.score||0)):null;
+      return `<div class="mock-row">
+        <div class="mock-num" style="color:${isDone?'var(--teal)':'var(--muted)'};">${i+1}</div>
+        <div class="mock-body">
+          <div class="mock-name-text">${s.name} ${isDone?'<span class="tag tag-green">Done</span>':'<span class="tag tag-muted">Pending</span>'}</div>
+          <div class="mock-meta-text">${s.notes||''}${best!==null?' · Best: '+best:''}${s.url?'':' · No link set'}</div>
+        </div>
+        ${best!==null?`<div class="mock-score-big">${best}</div>`:''}
+        ${s.url?`<a href="${s.url}" target="_blank" class="mock-link-btn">Take Mock ↗</a>`:'<button class="btn btn-ghost btn-xs" onclick="editMockSlotUrl(\''+s.id+'\')">+ Add Link</button>'}
+        <button class="btn btn-ghost btn-xs" onclick="editMockSlotUrl('${s.id}')">Edit</button>
+        <button class="btn btn-red btn-xs" onclick="deleteMockSlot('${s.id}')">✕</button>
+      </div>`;
+    }).join('');
+  }
+
+  // Log
+  const ll=document.getElementById('mockLogList');
+  if(!mLog.length){ll.innerHTML='<div class="empty">No completed mocks logged yet.</div>';return;}
+  ll.innerHTML=mLog.map(m=>{
+    const slot=slots.find(s=>s.id===m.slotId);
+    const slotIdx=slots.findIndex(s=>s.id===m.slotId);
+    return `<div class="log-item">
+      <div class="log-icon mock">🎯</div>
+      <div class="log-body">
+        <div class="log-title">${slot?`Mock ${slotIdx+1}: ${slot.name}`:'Mock'}</div>
+        <div class="log-meta">Score: ${m.score??'—'} · RC: ${m.rcScore??'—'} · VA: ${m.vaScore??'—'}${m.pct?' · '+m.pct+'%ile':''}${m.notes?' · '+m.notes.slice(0,50):''}</div>
+      </div>
+      <div class="log-right">
+        <div class="log-date">${fmt(m.date)}</div>
+        <button class="btn btn-red btn-xs" onclick="deleteMockLog('${m.id}')">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function editMockSlotUrl(id){
+  const slots=getMSlots();
+  const s=slots.find(x=>x.id===id);
+  if(!s) return;
+  const name=prompt('Mock name:',s.name)||s.name;
+  const url=prompt('Paste the access URL for this mock:',s.url||'');
+  s.name=name; if(url!==null) s.url=url.trim();
+  saveMSlots(slots); renderMocks(); toast('Mock slot updated!');
+}
+function deleteMockSlot(id){saveMSlots(getMSlots().filter(s=>s.id!==id));renderMocks();toast('Slot deleted');}
+function deleteMockLog(id){saveMLog(getMLog().filter(m=>m.id!==id));renderMocks();renderDash();toast('Log deleted');}
+
+// ── CALENDAR ──────────────────────────────────────────────
+let calY=new Date().getFullYear(), calM=new Date().getMonth();
+function renderCal(){
+  const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calLabel').textContent=`${MONTHS[calM]} ${calY}`;
+  const rcLog=getRCLog(); const vaLog=getVALog(); const aeonLog=getAeonLog();
+  const dmap={};
+  rcLog.forEach(r=>{if(!dmap[r.date])dmap[r.date]={rc:0,va:0,aeon:0};dmap[r.date].rc++;});
+  vaLog.forEach(v=>{if(!dmap[v.date])dmap[v.date]={rc:0,va:0,aeon:0};dmap[v.date].va+=v.count;});
+  aeonLog.filter(a=>a.read).forEach(a=>{if(!dmap[a.date])dmap[a.date]={rc:0,va:0,aeon:0};dmap[a.date].aeon++;});
+  const grid=document.getElementById('calGrid');
+  grid.innerHTML='';
+  ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(d=>{
+    const el=document.createElement('div'); el.className='cal-dayname'; el.textContent=d; grid.appendChild(el);
+  });
+  const firstDay=(new Date(calY,calM,1).getDay()+6)%7;
+  const daysInMonth=new Date(calY,calM+1,0).getDate();
+  const todayStr=today();
+  for(let i=0;i<firstDay;i++){const el=document.createElement('div');el.className='cal-day empty';grid.appendChild(el);}
+  for(let d=1;d<=daysInMonth;d++){
+    const ds=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isT=ds===todayStr; const isFut=ds>todayStr;
+    const data=dmap[ds];
+    const el=document.createElement('div');
+    el.className='cal-day'+(isT?' today':'')+(isFut?' future':'');
+    el.innerHTML=`<div class="cal-day-num">${d}</div>`;
+    if(data){
+      const pips=document.createElement('div'); pips.className='cal-pips';
+      if(data.rc>0){const p=document.createElement('div');p.className='cal-pip rc';p.title=data.rc+' RC';pips.appendChild(p);}
+      if(data.va>=vaTarget(ds)){const p=document.createElement('div');p.className='cal-pip va';p.title=data.va+' VA';pips.appendChild(p);}
+      if(data.aeon>0){const p=document.createElement('div');p.className='cal-pip aeon';p.title=data.aeon+' Aeon';pips.appendChild(p);}
+      el.appendChild(pips);
+    }
+    el.onclick=()=>showCalDetail(ds,data,rcLog,vaLog,aeonLog);
+    grid.appendChild(el);
+  }
+}
+function calPrev(){calM--;if(calM<0){calM=11;calY--;}renderCal();}
+function calNext(){calM++;if(calM>11){calM=0;calY++;}renderCal();}
+function showCalDetail(ds,data,rcLog,vaLog,aeonLog){
+  document.getElementById('calDetailTitle').textContent=fmt(ds);
+  const rcs=rcLog.filter(r=>r.date===ds);
+  const vas=vaLog.filter(v=>v.date===ds);
+  const aeons=aeonLog.filter(a=>a.read&&a.date===ds);
+  let html='';
+  rcs.forEach(r=>{html+=`<div class="log-item"><div class="log-icon rc">📖</div><div class="log-body"><div class="log-title">${r.topic}</div><div class="log-meta">${r.source} · ${r.correct}/${r.questions} correct</div></div></div>`;});
+  vas.forEach(v=>{html+=`<div class="log-item"><div class="log-icon va">📝</div><div class="log-body"><div class="log-title">${v.type} · ${v.count} Qs</div><div class="log-meta">${v.correct}/${v.count} correct · ${v.source}</div></div></div>`;});
+  aeons.forEach(e=>{html+=`<div class="log-item"><div class="log-icon aeon">✍</div><div class="log-body"><div class="log-title">${e.title}</div><div class="log-meta">Aeon · ${e.cat}</div></div></div>`;});
+  if(!html) html='<div class="empty" style="padding:20px;">No activity on this day.</div>';
+  document.getElementById('calDetail').innerHTML=html;
+}
+
+// ── INIT ──────────────────────────────────────────────────
+document.getElementById('navDate').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+setAF('all');
+
+// Close GH modal on overlay click
+document.getElementById('modal-gh').addEventListener('click', e=>{ if(e.target===document.getElementById('modal-gh')) closeModal('modal-gh'); });
+
+// Initial render from localStorage (instant, offline-resilient)
+renderDash();
+
+// Then pull latest from Gist in background
+(async ()=>{
+  const cfg = getGHCfg();
+  if(cfg?.token && cfg?.gistId){
+    setSyncUI('syncing','loading…');
+    const ok = await pullFromGist(cfg);
+    if(ok){
+      // Re-render with synced data
+      const activeView = document.querySelector('.nav-tab.active');
+      const viewName = activeView ? activeView.textContent.toLowerCase().replace(/[^a-z]/g,'') : 'dash';
+      const nameMap = {'dashboard':'dash','rc99sources':'rc99','valog':'va','aeon':'aeon','mocks':'mocks','calendar':'calendar'};
+      const renders = {dash:renderDash, rc99:renderRC99, va:renderVA, aeon:renderAeon, mocks:renderMocks, calendar:renderCal};
+      const fn = renders[nameMap[viewName] || 'dash'] || renderDash;
+      fn();
+    }
+  } else {
+    setSyncUI('offline','not set up');
+  }
+})();
+</script>
+</body>
+</html>
